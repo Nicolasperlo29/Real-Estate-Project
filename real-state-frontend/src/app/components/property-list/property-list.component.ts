@@ -88,6 +88,11 @@ export class PropertyListComponent implements OnInit {
   fetchProperties() {
     this.propertyService.getAllProperties().subscribe({
       next: (data) => {
+              console.log(data);
+
+      if (data.length > 0) {
+        console.log(data[0].images);
+      }
         if (this.ubicacion) {
           this.properties = data.filter(
             p => p.city.toLowerCase() === this.ubicacion.toLowerCase()

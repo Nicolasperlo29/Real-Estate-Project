@@ -1,5 +1,5 @@
 <!-- NAVBAR -->
-<nav class="navbar" [class.scrolled]="isScrolled">
+<!-- <nav class="navbar" [class.scrolled]="isScrolled">
   <div class="nav-inner">
     <div class="logo">
       <span class="logo-mark">⬡</span>
@@ -28,7 +28,7 @@
     <a href="#contact" (click)="toggleMenu()">Contacto</a>
     <button class="nav-cta">Agendar visita</button>
   </div>
-</nav>
+</nav> -->
 
 <!-- HERO -->
 <section class="hero" id="hero">
@@ -58,19 +58,34 @@
       </button>
       <button class="btn-ghost" (click)="contactar()">Agendar consulta</button>
     </div>
+
+    <!-- Search bar integrada al hero-content -->
+    <div class="search-bar">
+      <div class="search-field">
+        <label for="ciudad-select">
+          <span class="search-field-icon">⌖</span>
+          Ciudad
+        </label>
+        <select id="ciudad-select" [(ngModel)]="ciudadSeleccionada">
+          <option value="">Selecciona una ciudad</option>
+          <option *ngFor="let ciudad of ciudades" [value]="ciudad">
+            {{ ciudad }}
+          </option>
+        </select>
+      </div>
+      <button class="search-btn" (click)="buscar()">
+        <span>Buscar</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+        </svg>
+      </button>
+    </div>
   </div>
 
-  <div class="search-bar">
-    <div class="search-field">
-      <label for="ciudad-select">Ciudad</label>
-      <select id="ciudad-select" [(ngModel)]="ciudadSeleccionada">
-        <option value="">Selecciona una ciudad</option>
-        <option *ngFor="let ciudad of ciudades" [value]="ciudad">
-          {{ ciudad }}
-        </option>
-      </select>
-    </div>
-    <button class="search-btn" (click)="buscar()">Buscar</button>
+  <!-- Scroll indicator -->
+  <div class="hero-scroll">
+    <span class="scroll-line"></span>
+    <span class="scroll-label">Explorar</span>
   </div>
 </section>
 

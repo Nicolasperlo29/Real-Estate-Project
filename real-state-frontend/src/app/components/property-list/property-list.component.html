@@ -1,199 +1,244 @@
-<div class="properties-section">
-    <!-- Barra de Filtros -->
-    <div class="filters-container">
-        <div class="filters-header">
-            <h2 class="filters-title">
-                Propiedades
-            </h2>
-            <button class="reset-btn" (click)="resetFilters()"
-                *ngIf="selectedType !== 'todos' || searchTerm || minPrice > 0 || maxPrice > 0">
-                <i class="fa-solid fa-rotate-right"></i>
-                Limpiar filtros
-            </button>
-        </div>
+<div class="pl-host">
 
-        <!-- Barra de búsqueda -->
-        <div class="search-bar">
-            <i class="fa-solid fa-search search-icon"></i>
-            <input type="text" class="search-input" placeholder="Buscar por título, ubicación o ciudad..."
-                [(ngModel)]="searchTerm" />
-        </div>
-
-        <div class="filters-grid">
-            <!-- Filtro por tipo -->
-            <div class="filter-group">
-                <label class="filter-label">
-                    <i class="fa-solid fa-building"></i>
-                    Tipo de propiedad
-                </label>
-                <select class="filter-select" [(ngModel)]="selectedType">
-                    <option value="todos">Todas</option>
-                    <option *ngFor="let type of propertyTypes" [value]="type">{{ type }}</option>
-                </select>
-            </div>
-
-            <!-- Filtro por ordenamiento -->
-            <div class="filter-group">
-                <label class="filter-label">
-                    <i class="fa-solid fa-sort"></i>
-                    Ordenar por
-                </label>
-                <select class="filter-select" [(ngModel)]="selectedSort">
-                    <option value="reciente">Más recientes</option>
-                    <option value="precio-asc">Precio: menor a mayor</option>
-                    <option value="precio-desc">Precio: mayor a menor</option>
-                    <option value="area-desc">Mayor superficie</option>
-                </select>
-            </div>
-
-            <!-- Filtro precio mínimo -->
-            <div class="filter-group">
-                <label class="filter-label">
-                    <i class="fa-solid fa-dollar-sign"></i>
-                    Precio mínimo
-                </label>
-                <input type="number" class="filter-input" placeholder="USD 0" [(ngModel)]="minPrice" min="0" />
-            </div>
-
-            <!-- Filtro precio máximo -->
-            <div class="filter-group">
-                <label class="filter-label">
-                    <i class="fa-solid fa-dollar-sign"></i>
-                    Precio máximo
-                </label>
-                <input type="number" class="filter-input" placeholder="USD 999,999" [(ngModel)]="maxPrice" min="0" />
-            </div>
-        </div>
-    </div>
-
-    <!-- Lista de propiedades (horizontales) -->
-    <div class="property-list" *ngIf="filteredProperties.length > 0">
-        <div *ngFor="let property of paginatedProperties" class="property-card-horizontal"
-            [routerLink]="['/property', property.id]">
-            <div class="property-image-container">
-                <img *ngIf="property.images.length > 0" [src]="property.images[property.currentImageIndex || 0].url"
-                    class="property-image" />
-
-                <div class="property-type-badge">{{ property.type }}</div>
-                @if (loggedIn) {
-                <button class="favorite-btn" [class.active]="isFavorite(property.id)"
-                    (click)="toggleFavorite(property.id); $event.stopPropagation()"
-                    [title]="isFavorite(property.id) ? 'Eliminar de favoritos' : 'Agregar a favoritos'">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor"
-                        stroke-width="2">
-                        <path
-                            d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z">
-                        </path>
-                    </svg>
-                </button>
-                }
-
-                <button class="arrow left" (click)="prevImage(property); $event.stopPropagation()"
-                    *ngIf="property.images.length > 1">
-                    <i class="fa-solid fa-chevron-left"></i>
-                </button>
-                <button class="arrow right" (click)="nextImage(property); $event.stopPropagation()"
-                    *ngIf="property.images.length > 1">
-                    <i class="fa-solid fa-chevron-right"></i>
-                </button>
-
-                <div class="image-indicator" *ngIf="property.images.length > 1">
-                    {{ (property.currentImageIndex || 0) + 1 }} / {{ property.images.length }}
-                </div>
-            </div>
-
-            <div class="property-details">
-                <div class="property-header">
-                    <h2 class="property-title">{{ property.title }}</h2>
-                    <p class="property-price">USD {{ property.price | number:'1.0-0' }}</p>
-                </div>
-
-                <p class="property-location">
-                    <i class="fa-solid fa-location-dot"></i>
-                    <span> {{ property.address }}, {{ property.city }}</span>
-                </p>
-
-                <p class="property-location">
-                    {{property.description}}
-                </p>
-
-                <div class="property-divider"></div>
-
-                <div class="property-info">
-                    <span class="property-info-item">
-                        <i class="fa-solid fa-house"></i>
-                        <span> {{ property.areaCubierta }}m² cubiertos</span>
-                    </span>
-                    <span class="property-info-item" *ngIf="property.areaTotal > 0">
-                        <i class="fa-solid fa-maximize"></i>
-                        <span> {{ property.areaTotal }}m² totales</span>
-                    </span>
-                    <span class="property-info-item">
-                        <i class="fa-solid fa-bed"></i>
-                        <span> {{ property.rooms }} dormitorios</span>
-                    </span>
-                    <span class="property-info-item">
-                        <i class="fa-solid fa-bath"></i>
-                        <span> {{ property.bathrooms }} baños</span>
-                    </span>
-                </div>
-
-                <div style="display: flex; gap: 10px; justify-content: end;">
-                    <a [routerLink]="['/property', property.id]" class="view-details-button"
-                        style="background-color: orangered;">
-                        Contactar
-                    </a>
-                    <a [routerLink]="['/property', property.id]" class="view-details-button"
-                        style="background-color: green;">
-                        Whatsapp
-                    </a>
-                    <a [routerLink]="['/property', property.id]" class="view-details-button" style="color: black;">
-                        📞 Llamar
-                    </a>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Controles de paginación -->
-    <div class="pagination-container" *ngIf="totalPages > 0">
-        <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">
-            ← Anterior
-        </button>
-
-        <span class="pagination-info">
-            Página {{ currentPage }} de {{ totalPages }}
-        </span>
-
-        <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">
-            Siguiente →
-        </button>
-    </div>
-
-
-    <!-- Estado vacío -->
-    <div class="empty-state" *ngIf="filteredProperties.length === 0 && !isLoading">
-        <div class="empty-icon">
-            <i class="fa-solid fa-heart-crack"></i>
-        </div>
-        <h3 class="empty-title">No se encontraron propiedades</h3>
-        <p class="empty-description">
-            <span *ngIf="searchTerm || selectedType !== 'todos' || minPrice > 0 || maxPrice > 0">
-                Intenta ajustar los filtros para ver más resultados
-            </span>
-            <span *ngIf="!searchTerm && selectedType === 'todos' && minPrice === 0 && maxPrice === 0">
-                Aún no tienes propiedades en tus favoritos
-            </span>
+  <!-- PAGE HEADER -->
+  <header class="pl-header">
+    <div class="pl-header-inner">
+      <div class="pl-header-text">
+        <span class="section-tag">Catálogo</span>
+        <h1 class="pl-title">
+          Propiedades <em>disponibles</em>
+        </h1>
+        <p class="pl-subtitle" *ngIf="ubicacion">
+          Mostrando resultados en <strong>{{ ubicacion }}</strong>
         </p>
-        <button class="empty-button" (click)="resetFilters()"
-            *ngIf="searchTerm || selectedType !== 'todos' || minPrice > 0 || maxPrice > 0">
-            <i class="fa-solid fa-rotate-right"></i>
-            Limpiar filtros
-        </button>
-        <button class="empty-button"
-            *ngIf="!searchTerm && selectedType === 'todos' && minPrice === 0 && maxPrice === 0">
-            <i class="fa-solid fa-search"></i>
-            Explorar propiedades
-        </button>
+      </div>
+      <div class="pl-count" *ngIf="!isLoading">
+        <span class="count-num">{{ filteredProperties.length }}</span>
+        <span class="count-label">propiedades</span>
+      </div>
     </div>
+  </header>
+
+  <!-- MAIN LAYOUT -->
+  <div class="pl-layout">
+
+    <!-- SIDEBAR FILTERS -->
+    <aside class="pl-sidebar">
+      <div class="sidebar-inner">
+
+        <div class="sidebar-section">
+          <h3 class="sidebar-heading">Buscar</h3>
+          <div class="input-wrap">
+            <svg class="input-icon" width="14" height="14" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+            </svg>
+            <input
+              type="text"
+              class="sidebar-input"
+              placeholder="Título, dirección, ciudad..."
+              [(ngModel)]="searchTerm"
+            />
+          </div>
+        </div>
+
+        <div class="sidebar-section">
+          <h3 class="sidebar-heading">Tipo</h3>
+          <div class="type-pills">
+            <button
+              class="type-pill"
+              [class.active]="selectedType === 'todos'"
+              (click)="selectedType = 'todos'; currentPage = 1"
+            >Todos</button>
+            <button
+              class="type-pill"
+              *ngFor="let type of propertyTypes"
+              [class.active]="selectedType === type"
+              (click)="selectedType = type; currentPage = 1"
+            >{{ type }}</button>
+          </div>
+        </div>
+
+        <div class="sidebar-section">
+          <h3 class="sidebar-heading">Precio (USD)</h3>
+          <div class="price-inputs">
+            <div class="input-wrap">
+              <span class="input-prefix">$</span>
+              <input
+                type="number"
+                class="sidebar-input"
+                placeholder="Mínimo"
+                [(ngModel)]="minPrice"
+              />
+            </div>
+            <span class="price-sep">—</span>
+            <div class="input-wrap">
+              <span class="input-prefix">$</span>
+              <input
+                type="number"
+                class="sidebar-input"
+                placeholder="Máximo"
+                [(ngModel)]="maxPrice"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div class="sidebar-section">
+          <h3 class="sidebar-heading">Ordenar</h3>
+          <div class="sort-options">
+            <button class="sort-opt" [class.active]="selectedSort === 'reciente'"
+              (click)="selectedSort = 'reciente'">Más reciente</button>
+            <button class="sort-opt" [class.active]="selectedSort === 'precio-asc'"
+              (click)="selectedSort = 'precio-asc'">Precio: menor a mayor</button>
+            <button class="sort-opt" [class.active]="selectedSort === 'precio-desc'"
+              (click)="selectedSort = 'precio-desc'">Precio: mayor a menor</button>
+            <button class="sort-opt" [class.active]="selectedSort === 'area-desc'"
+              (click)="selectedSort = 'area-desc'">Mayor superficie</button>
+          </div>
+        </div>
+
+        <button class="reset-btn" (click)="resetFilters()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+            <path d="M3 3v5h5"/>
+          </svg>
+          Limpiar filtros
+        </button>
+
+      </div>
+    </aside>
+
+    <!-- GRID + PAGINATION -->
+    <main class="pl-main">
+
+      <!-- LOADING -->
+      <div class="pl-loading" *ngIf="isLoading">
+        <div class="loading-grid">
+          <div class="skeleton-card" *ngFor="let n of [1,2,3,4,5,6]"></div>
+        </div>
+      </div>
+
+      <!-- EMPTY STATE -->
+      <div class="pl-empty" *ngIf="!isLoading && filteredProperties.length === 0">
+        <div class="empty-icon">◫</div>
+        <h3>Sin resultados</h3>
+        <p>Ninguna propiedad coincide con los filtros actuales.</p>
+        <button class="btn-primary" (click)="resetFilters()">Ver todas</button>
+      </div>
+
+      <!-- GRID -->
+      <div class="pl-grid" *ngIf="!isLoading && filteredProperties.length > 0">
+        <article
+          class="prop-card"
+          *ngFor="let prop of paginatedProperties"
+          [routerLink]="['/property', prop.id]"
+        >
+          <!-- IMAGE -->
+          <div class="prop-image">
+            <img
+            [src]="prop.images[prop.currentImageIndex ?? 0]?.url || 'assets/placeholder.jpg'"
+            [alt]="prop.title"
+            loading="lazy"
+            />
+
+            <!-- Image nav -->
+            <div class="img-nav" *ngIf="prop.images.length > 1" (click)="$event.stopPropagation()">
+              <button class="img-nav-btn" (click)="prevImage(prop)">‹</button>
+              <div class="img-dots">
+                <span
+                    class="img-dot"
+                    *ngFor="let image of prop.images; let i = index"
+                    [class.active]="i === (prop.currentImageIndex ?? 0)"
+                    ></span>
+              </div>
+              <button class="img-nav-btn" (click)="nextImage(prop)">›</button>
+            </div>
+
+            <span class="prop-badge">{{ prop.type }}</span>
+
+            <!-- Favorite -->
+            <button
+              class="fav-btn"
+              *ngIf="loggedIn"
+              (click)="$event.stopPropagation(); toggleFavorite(prop.id)"
+              [class.active]="isFavorite(prop.id)"
+              [attr.aria-label]="isFavorite(prop.id) ? 'Quitar de favoritos' : 'Guardar'"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24"
+                [attr.fill]="isFavorite(prop.id) ? 'currentColor' : 'none'"
+                stroke="currentColor" stroke-width="2">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0
+                  0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- BODY -->
+          <div class="prop-body">
+            <div class="prop-location">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2.5">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                <circle cx="12" cy="10" r="3"/>
+              </svg>
+              {{ prop.city }}{{ prop.address ? ', ' + prop.address : '' }}
+            </div>
+
+            <h2 class="prop-title">{{ prop.title }}</h2>
+
+            <div class="prop-features">
+              <span *ngIf="prop.rooms">
+                <strong>{{ prop.rooms }}</strong> dorm.
+              </span>
+              <span *ngIf="prop.bathrooms">
+                <strong>{{ prop.bathrooms }}</strong> baños
+              </span>
+              <span *ngIf="prop.areaCubierta">
+                <strong>{{ prop.areaCubierta }}</strong> m²
+              </span>
+            </div>
+
+            <div class="prop-footer">
+              <div class="prop-price">
+                USD {{ prop.price | number: '1.0-0' }}
+              </div>
+              <span class="prop-link">
+                Ver más
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2.5">
+                  <path d="M5 12h14M12 5l7 7-7 7"/>
+                </svg>
+              </span>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- PAGINATION -->
+      <div class="pl-pagination" *ngIf="totalPages > 1">
+        <button class="page-btn arrow" [disabled]="currentPage === 1" (click)="goToPage(currentPage - 1)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M15 18l-6-6 6-6"/>
+          </svg>
+        </button>
+
+        <ng-container *ngFor="let page of [].constructor(totalPages); let i = index">
+          <button
+            class="page-btn"
+            [class.active]="currentPage === i + 1"
+            (click)="goToPage(i + 1)"
+          >{{ i + 1 }}</button>
+        </ng-container>
+
+        <button class="page-btn arrow" [disabled]="currentPage === totalPages" (click)="goToPage(currentPage + 1)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M9 18l6-6-6-6"/>
+          </svg>
+        </button>
+      </div>
+
+    </main>
+  </div>
 </div>
